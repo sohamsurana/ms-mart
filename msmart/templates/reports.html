@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Sales{% endblock %}
+{% block content %}
+<h1>Sales</h1>
+<form class="row filters">
+  <label>From <input type="date" name="start" value="{{ start }}" required></label>
+  <label>To <input type="date" name="end" value="{{ end }}" required></label>
+  <button>Show</button>
+</form>
+{% set s = report.summary %}
+<p class="answer"><strong>{{ s.total|rupees }}</strong> from {{ s.bills }} bill{{ '' if s.bills == 1 else 's' }}</p>
+<p class="quiet">{{ s.subtotal|rupees }} in sales plus {{ s.tax|rupees }} GST</p>
+<div class="pair">
+  <section>
+    <h2>By day</h2>
+    {% set most = report.days|map(attribute='total')|max if report.days else 0 %}
+    <table>
+      <thead><tr><th>Day</th><th class="barcol"><span class="sr">Share of best day</span></th><th class="num">Bills</th><th class="num">Total</th></tr></thead>
+      <tbody>{% for d in report.days %}
+      <tr><td class="nowrap">{{ d.day.strftime('%a %d %b') }}</td><td class="barcol"><meter min="0" max="{{ most }}" value="{{ d.total }}" aria-hidden="true"></meter></td><td class="num">{{ d.bills }}</td><td class="num">{{ d.total|rupees }}</td></tr>
+      {% else %}<tr><td colspan="4" class="empty">No sales in this period.</td></tr>{% endfor %}</tbody>
+    </table>
+  </section>
+  <section>
+    <h2>Top products</h2>
+    <table>
+      <thead><tr><th>Product</th><th class="num">Units</th><th class="num">Total with GST</th></tr></thead>
+      <tbody>{% for p in report.products %}
+      <tr><td>{{ p.name }}</td><td class="num">{{ p.units }}</td><td class="num">{{ p.total|rupees }}</td></tr>
+      {% else %}<tr><td colspan="3" class="empty">No sales in this period.</td></tr>{% endfor %}</tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

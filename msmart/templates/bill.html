@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Bill {{ bill.id }}{% endblock %}
+{% block content %}
+<div class="heading">
+  <div><h1>Bill {{ bill.id }}</h1><p class="quiet">{{ bill.customer_name }}, {{ bill.created_at.strftime('%d %b %Y, %H:%M') }}</p></div>
+  <div class="row"><a class="button" href="{{ url_for('shop.new_bill') }}">New bill</a><a class="button primary" href="{{ url_for('shop.invoice', bill_id=bill.id) }}">Open PDF invoice</a></div>
+</div>
+<div class="scroll"><table>
+  <thead><tr><th>Item</th><th class="num">Quantity</th><th class="num">Price</th><th class="num">GST rate</th><th class="num">GST</th><th class="num">Total</th></tr></thead>
+  <tbody>{% for l in bill.lines %}
+  <tr><td>{{ l.product_name }}</td><td class="num">{{ l.quantity }}</td><td class="num">{{ l.unit_price|rupees }}</td><td class="num">{{ l.tax_rate|percent }}</td><td class="num">{{ l.line_tax|rupees }}</td><td class="num">{{ l.line_total|rupees }}</td></tr>
+  {% endfor %}</tbody>
+  <tfoot>
+    <tr><th colspan="5">Subtotal</th><td class="num">{{ bill.subtotal|rupees }}</td></tr>
+    <tr><th colspan="5">GST</th><td class="num">{{ bill.tax_total|rupees }}</td></tr>
+    <tr class="due"><th colspan="5">Total to pay</th><td class="num">{{ bill.total|rupees }}</td></tr>
+  </tfoot>
+</table></div>
+{% endblock %}

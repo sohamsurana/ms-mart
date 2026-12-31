@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}New bill{% endblock %}
+{% block content %}
+<h1>New bill</h1>
+<div class="counter">
+  <section aria-label="Items">
+    <form id="scan" class="row">
+      <label class="grow">Scan or type a barcode
+        <input id="barcode" list="products" autocomplete="off" maxlength="32" required autofocus>
+      </label>
+      <button>Add item</button>
+    </form>
+    <datalist id="products">
+      {% for p in products %}<option value="{{ p.barcode }}">{{ p.name }}, {{ p.unit_price|rupees }}</option>{% endfor %}
+    </datalist>
+    <p id="message" class="notice bad" role="alert" hidden></p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Item</th><th class="num">Price</th><th class="num">GST</th><th class="num">Quantity</th><th class="num">Total</th><th><span class="sr">Remove</span></th></tr></thead>
+        <tbody id="lines"><tr><td colspan="6" class="empty">No items yet. Scan the first one to start.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+  <aside class="till" aria-label="Payment">
+    <dl>
+      <div><dt>Subtotal</dt><dd id="subtotal">₹0.00</dd></div>
+      <div><dt>GST</dt><dd id="tax">₹0.00</dd></div>
+      <div class="due"><dt>Total to pay</dt><dd id="total" aria-live="polite">₹0.00</dd></div>
+    </dl>
+    <label>Customer name (optional)
+      <input id="customer" maxlength="100" autocomplete="off">
+    </label>
+    <button id="save" type="button" class="primary" disabled>Save bill</button>
+  </aside>
+</div>
+<script src="{{ url_for('static', filename='billing.js') }}"></script>
+{% endblock %}

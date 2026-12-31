@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Bills{% endblock %}
+{% block content %}
+<h1>Bills</h1>
+<p class="quiet">Newest first, up to 100.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Bill</th><th>Date</th><th>Customer</th><th class="num">Units</th><th class="num">Total</th></tr></thead>
+  <tbody>
+  {% for b in bills %}
+  <tr><td><a href="{{ url_for('shop.bill', bill_id=b.id) }}">Bill {{ b.id }}</a></td><td>{{ b.created_at.strftime('%d %b %Y, %H:%M') }}</td><td>{{ b.customer_name }}</td><td class="num">{{ b.units }}</td><td class="num">{{ b.total|rupees }}</td></tr>
+  {% else %}<tr><td colspan="5" class="empty">No bills yet.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

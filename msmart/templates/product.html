@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% set heading = 'Add product' if is_new else 'Edit product' %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<h1>{{ heading }}</h1>
+<form method="post" class="fields"{% if not is_new %} action="{{ url_for('shop.edit_product', product_id=product.id) }}"{% endif %}>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Barcode <input name="barcode" value="{{ product.barcode }}" maxlength="32" required></label>
+  <label>Name <input name="name" value="{{ product.name }}" maxlength="100" required></label>
+  <label>Brand (optional) <input name="brand" value="{{ product.brand }}" maxlength="60"></label>
+  <label>Price before GST (₹) <input name="unit_price" type="number" min="0.01" step="0.01" value="{{ product.unit_price }}" required></label>
+  <label>GST rate (%) <input name="tax_rate" type="number" min="0" max="100" step="0.01" value="{{ product.tax_rate }}" required></label>
+  {% if is_new %}
+  <label>Opening stock <input name="stock" type="number" min="0" step="1" value="{{ product.stock }}" required></label>
+  {% else %}
+  <label class="check"><input type="checkbox" name="is_active" value="1"{% if product.is_active %} checked{% endif %}> On sale</label>
+  {% endif %}
+  <button class="primary">Save product</button>
+</form>
+{% if not is_new %}
+<h2>Receive stock</h2>
+<p>{{ product.stock }} in stock now.</p>
+<form method="post" class="row" action="{{ url_for('shop.receive_stock', product_id=product.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Units received <input name="quantity" type="number" min="1" step="1" required></label>
+  <button>Add to stock</button>
+</form>
+{% endif %}
+{% endblock %}

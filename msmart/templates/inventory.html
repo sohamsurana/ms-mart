@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Inventory{% endblock %}
+{% block content %}
+<div class="heading"><h1>Inventory</h1><a class="button primary" href="{{ url_for('shop.new_product') }}">Add product</a></div>
+<form class="row filters">
+  <label class="grow">Search name, brand or barcode <input name="q" value="{{ search }}" maxlength="100"></label>
+  <label class="check"><input type="checkbox" name="low" value="1"{% if low_only %} checked{% endif %}> Only {{ limit }} or fewer left</label>
+  <button>Show</button>
+</form>
+<div class="scroll"><table>
+  <thead><tr><th>Product</th><th>Brand</th><th>Barcode</th><th class="num">Price before GST</th><th class="num">GST</th><th class="num">In stock</th></tr></thead>
+  <tbody>
+  {% for p in products %}
+  <tr{% if not p.is_active %} class="off"{% endif %}><td><a href="{{ url_for('shop.edit_product', product_id=p.id) }}">{{ p.name }}</a>{% if not p.is_active %} (not on sale){% endif %}</td><td>{{ p.brand }}</td><td>{{ p.barcode }}</td><td class="num">{{ p.unit_price|rupees }}</td><td class="num">{{ p.tax_rate|percent }}</td><td class="num">{% if p.is_active and p.stock <= limit %}<strong class="low">{{ p.stock }}, low</strong>{% else %}{{ p.stock }}{% endif %}</td></tr>
+  {% else %}<tr><td colspan="6" class="empty">No products match.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}
